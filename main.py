@@ -17,6 +17,12 @@ class Task(BaseModel):
     done: bool = False
 
 
+class TaskCreate(BaseModel):
+    # title is optional here on purpose, so a missing title doesn't trigger FastAPI's
+    # automatic 422 — we want to check it ourselves and return our own 400 + message.
+    title: str | None = None
+
+
 # Our "database" — just a list living in memory. Resets every time the server restarts.
 tasks: list[Task] = [
     Task(id=1, title="Buy milk", done=False),
@@ -50,3 +56,14 @@ def get_task(task_id: int):
         if task.id == task_id:
             return task
     raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"], description="Create a new task.")
+def create_task(payload: TaskCreate):
+    if not payload.title or not payload.title.strip():
+        raise HTTPException(status_code=400, detail="title is required and cannot be empty")
+
+    next_id = max((t.id for t in tasks), default=0) + 1
+    new_task = Task(id=next_id, title=payload.title.strip(), done=False)
+    tasks.append(new_task)
+    return new_task
