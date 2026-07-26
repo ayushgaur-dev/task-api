@@ -51,7 +51,7 @@ content-type: application/json
 
 FastAPI generates interactive docs automatically from the code — no extra files needed. Visit `http://localhost:8000/docs`, expand any endpoint, hit **Try it out**, and you can run the full CRUD cycle (create, list, update, delete) straight from the browser.
 
-> 📸 *Add your own screenshot of `/docs` here after running the server locally, e.g. `![Swagger UI](swagger_screenshot.png)`.*
+![Swagger UI](swagger_screenshot-1.png)
 
 ## Project structure
 
