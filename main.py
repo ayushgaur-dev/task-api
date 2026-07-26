@@ -23,6 +23,11 @@ class TaskCreate(BaseModel):
     title: str | None = None
 
 
+class TaskUpdate(BaseModel):
+    title: str | None = None
+    done: bool | None = None
+
+
 # Our "database" — just a list living in memory. Resets every time the server restarts.
 tasks: list[Task] = [
     Task(id=1, title="Buy milk", done=False),
@@ -67,3 +72,30 @@ def create_task(payload: TaskCreate):
     new_task = Task(id=next_id, title=payload.title.strip(), done=False)
     tasks.append(new_task)
     return new_task
+
+
+@app.put("/tasks/{task_id}", tags=["tasks"], description="Update a task's title and/or done status.")
+def update_task(task_id: int, payload: TaskUpdate):
+    if payload.title is None and payload.done is None:
+        raise HTTPException(status_code=400, detail="provide at least one of: title, done")
+    if payload.title is not None and not payload.title.strip():
+        raise HTTPException(status_code=400, detail="title cannot be empty")
+
+    for task in tasks:
+        if task.id == task_id:
+            if payload.title is not None:
+                task.title = payload.title.strip()
+            if payload.done is not None:
+                task.done = payload.done
+            return task
+
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
+
+@app.delete("/tasks/{task_id}", status_code=204, tags=["tasks"], description="Delete a task.")
+def delete_task(task_id: int):
+    for i, task in enumerate(tasks):
+        if task.id == task_id:
+            tasks.pop(i)
+            return
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
